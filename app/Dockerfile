@@ -1,5 +1,5 @@
-# Image minimale : moins de programmes = moins de failles
-FROM python:3.11-slim
+# Image minimale, verrouillée par son empreinte (hash) : impossible de la remplacer en douce
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 # Appliquer les correctifs de sécurité du système (ex : OpenSSL)
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
