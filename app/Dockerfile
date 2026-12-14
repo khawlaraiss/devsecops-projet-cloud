@@ -3,9 +3,9 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Installer les dépendances sans garder de cache inutile
+# Installer les dépendances, puis supprimer les outils d'installation inutiles (setuptools, wheel)
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y setuptools wheel
 
 COPY . .
 
