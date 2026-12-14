@@ -1,0 +1,12 @@
+# Environnement de staging (préproduction)
+services:
+  notes-app:
+    image: ${IMAGE_REF}
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    # Durcissement : aucun privilège supplémentaire
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
