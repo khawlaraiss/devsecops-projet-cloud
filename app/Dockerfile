@@ -9,14 +9,14 @@ RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y setuptool
 
 COPY . .
 
-# Créer un utilisateur sans pouvoirs et l'utiliser (pas de root)
-RUN useradd --create-home appuser && chown -R appuser /app
-USER appuser
+# Créer un utilisateur sans pouvoirs (numéro 10001) et l'utiliser (pas de root)
+RUN useradd --uid 10001 --create-home appuser && chown -R 10001 /app
+USER 10001
 
 ENV APP_HOST=0.0.0.0
 EXPOSE 5000
 
 # Vérifier régulièrement que l'app répond
-HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')" || exit 1
+HEALTHCHECK CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
 
 CMD ["python", "app.py"]
