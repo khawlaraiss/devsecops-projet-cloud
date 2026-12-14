@@ -30,6 +30,8 @@ jobs:
         run: go install github.com/ossf/scorecard/v5@latest
 
       - name: Analyse OpenSSF Scorecard
+        # Informatif : la note est affichée mais ne bloque pas la chaîne
+        continue-on-error: true
         env:
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: scorecard --repo=github.com/${{ github.repository }} --show-details
