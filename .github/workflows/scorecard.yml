@@ -1,0 +1,20 @@
+name: OpenSSF Scorecard
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    name: Note de sécurité du dépôt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyse OpenSSF Scorecard
+        run: >
+          docker run --rm -e GITHUB_AUTH_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          gcr.io/openssf/scorecard:stable
+          --repo=github.com/${{ github.repository }} --show-details
