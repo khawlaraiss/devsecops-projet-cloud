@@ -60,3 +60,21 @@ jobs:
         run: pytest
       - name: Construire l'image Docker
         run: docker build -t notes-app ./app
+
+  container:
+    name: Sécurité du conteneur (Hadolint + Trivy image)
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hadolint (bonnes pratiques du Dockerfile)
+        run: docker run --rm -i hadolint/hadolint < app/Dockerfile
+      - name: Construire l'image
+        if: always()
+        run: docker build -t notes-app:${{ github.sha }} ./app
+      - name: Trivy (scan de l'image complète)
+        if: always()
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed
+          --exit-code 1 notes-app:${{ github.sha }}
