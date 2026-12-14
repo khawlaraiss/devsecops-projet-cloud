@@ -12,6 +12,14 @@ jobs:
   scorecard:
     name: Note de sécurité du dépôt
     runs-on: ubuntu-latest
+    # Droits de LECTURE seulement, nécessaires à l'analyse
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      issues: read
+      pull-requests: read
+      statuses: read
     steps:
       - name: Installer Go
         uses: actions/setup-go@v5
