@@ -89,7 +89,7 @@ jobs:
       packages: write
       id-token: write
     env:
-      IMAGE: ghcr.io/${{ github.repository }}
+      IMAGE: ghcr.io/${{ github.repository }}/notes-app
     outputs:
       digest: ${{ steps.push.outputs.digest }}
     steps:
@@ -105,7 +105,7 @@ jobs:
       - name: Construire et publier l'image
         id: push
         run: |
-          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t $IMAGE:${{ github.sha }} ./app
+          docker build -t $IMAGE:${{ github.sha }} ./app
           docker push $IMAGE:${{ github.sha }}
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE:${{ github.sha }})
           echo "DIGEST=$DIGEST" >> $GITHUB_ENV
