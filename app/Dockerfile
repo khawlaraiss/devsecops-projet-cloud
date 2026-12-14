@@ -16,10 +16,10 @@ COPY . .
 RUN useradd --uid 10001 --create-home appuser && chown -R 10001 /app
 USER 10001
 
-ENV APP_HOST=0.0.0.0
 EXPOSE 5000
 
 # Vérifier régulièrement que l'app répond
 HEALTHCHECK CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
 
-CMD ["python", "app.py"]
+# Serveur de production (gunicorn) au lieu du serveur de développement Flask
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]

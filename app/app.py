@@ -16,6 +16,20 @@ def init_db():
 init_db()
 
 
+@app.after_request
+def add_security_headers(response):
+    # En-têtes de sécurité ajoutés à TOUTES les réponses (corrections DAST / OWASP ZAP)
+    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/")
 def index():
     return "<h1>Notes App</h1><form action='/search'><input name='q'><button>Chercher</button></form>"
@@ -49,5 +63,5 @@ def search():
 
 
 if __name__ == "__main__":
-    # CORRIGÉ : l'adresse d'écoute vient de la configuration (127.0.0.1 par défaut)
+    # Mode développement local uniquement
     app.run(host=os.environ.get("APP_HOST", "127.0.0.1"), port=5000)
