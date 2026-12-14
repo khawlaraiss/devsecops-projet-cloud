@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import Flask, request, jsonify
 
@@ -41,11 +42,12 @@ def notes():
 def search():
     q = request.args.get("q", "")
     con = sqlite3.connect(DB)
-    # FAILLE VOLONTAIRE n°1 : injection SQL (le texte de l'utilisateur va directement dans la requête)
-    rows = con.execute(f"SELECT id, title FROM notes WHERE title LIKE '%{q}%'").fetchall()
+    # CORRIGÉ : requête paramétrée (le texte de l'utilisateur est traité comme une donnée, pas comme du SQL)
+    rows = con.execute("SELECT id, title FROM notes WHERE title LIKE ?", (f"%{q}%",)).fetchall()
     con.close()
     return jsonify(rows)
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    # CORRIGÉ : l'adresse d'écoute vient de la configuration (127.0.0.1 par défaut)
+    app.run(host=os.environ.get("APP_HOST", "127.0.0.1"), port=5000)
