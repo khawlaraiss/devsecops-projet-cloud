@@ -163,7 +163,8 @@ jobs:
       - name: Attaque automatique (OWASP ZAP)
         run: |
           mkdir -p zap && chmod 777 zap
-          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5000 -r zap-report.html
+          sed -E 's/^([0-9]+) +([A-Z]+) +/\1\t\2\t/' policies/zap-rules.tsv > zap/rules.tsv
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5000 -c rules.tsv -r zap-report.html
 
       - name: Sauvegarder le rapport ZAP
         if: always()

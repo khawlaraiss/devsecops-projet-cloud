@@ -19,7 +19,9 @@ init_db()
 @app.after_request
 def add_security_headers(response):
     # En-têtes de sécurité ajoutés à TOUTES les réponses (corrections DAST / OWASP ZAP)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    )
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"

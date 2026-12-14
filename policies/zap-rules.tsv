@@ -1,0 +1,2 @@
+# Politique d'exceptions OWASP ZAP (format : ID  ACTION  justification)
+10049 IGNORE (Non-Storable Content : comportement voulu, Cache-Control no-store pour ne pas stocker de données)
