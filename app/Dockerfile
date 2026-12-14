@@ -1,6 +1,9 @@
 # Image minimale : moins de programmes = moins de failles
 FROM python:3.11-slim
 
+# Appliquer les correctifs de sécurité du système (ex : OpenSSL)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Installer les dépendances, puis supprimer les outils d'installation inutiles (setuptools, wheel)
