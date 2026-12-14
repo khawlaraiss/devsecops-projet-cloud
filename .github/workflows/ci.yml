@@ -78,3 +78,52 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
           aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed
           --exit-code 1 notes-app:${{ github.sha }}
+
+  publish-sign:
+    name: Publication + SBOM + Signature
+    needs: container
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}/notes-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Connexion au registre GitHub (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier l'image
+        run: |
+          docker build -t $IMAGE:${{ github.sha }} ./app
+          docker push $IMAGE:${{ github.sha }}
+          echo "DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE:${{ github.sha }})" >> $GITHUB_ENV
+
+      - name: Générer le SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.DIGEST }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+      - name: Installer Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Signer l'image (Cosign)
+        run: cosign sign --yes "$DIGEST"
+
+      - name: Attacher le SBOM à l'image
+        run: cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "$DIGEST"
+
+      - name: Vérifier la signature
+        run: >
+          cosign verify "$DIGEST"
+          --certificate-identity-regexp "https://github.com/${{ github.repository }}/.*"
+          --certificate-oidc-issuer https://token.actions.githubusercontent.com
