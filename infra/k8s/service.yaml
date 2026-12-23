@@ -1,0 +1,13 @@
+# Service interne (non exposé sur Internet)
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-app
+  namespace: notes-app
+spec:
+  type: ClusterIP
+  selector:
+    app: notes-app
+  ports:
+    - port: 5000
+      targetPort: 5000

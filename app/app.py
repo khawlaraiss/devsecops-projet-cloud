@@ -3,7 +3,8 @@ import sqlite3
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
-DB = "notes.db"
+# Chemin de la base configurable (Kubernetes : volume dédié, conteneur en lecture seule)
+DB = os.environ.get("DB_PATH", "notes.db")
 
 
 def init_db():
