@@ -1,0 +1,18 @@
+# Réseau : tout est interdit par défaut, sauf l'accès entrant au port 5000
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: notes-app
+  namespace: notes-app
+spec:
+  podSelector:
+    matchLabels:
+      app: notes-app
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 5000
+  egress: []

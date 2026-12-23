@@ -1,0 +1,8 @@
+# Espace de noms dédié à l'application
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: notes-app
+  labels:
+    # Pod Security Standards : niveau "restricted" imposé par Kubernetes
+    pod-security.kubernetes.io/enforce: restricted

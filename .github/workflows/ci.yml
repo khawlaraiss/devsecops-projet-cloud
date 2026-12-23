@@ -49,9 +49,22 @@ jobs:
       - name: Chercher les dépendances vulnérables
         run: docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 /src/app
 
+  iac:
+    name: IaC (Checkov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer Checkov
+        run: pip install checkov
+      - name: Scanner Kubernetes et Dockerfile
+        run: checkov -d . --framework kubernetes dockerfile --compact --skip-download
+
   build-test:
     name: Build + Tests
-    needs: [secrets, sast, sca]
+    needs: [secrets, sast, sca, iac]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
